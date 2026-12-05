@@ -1,0 +1,28 @@
+name: CI Verification
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip==25.0.1
+          pip install numpy==2.4.1 pytest==8.3.5
+
+      - name: Run automated test suite
+        run: python -m pytest -v
+
+      - name: Run end-to-end benchmark
+        run: python -m src.main
