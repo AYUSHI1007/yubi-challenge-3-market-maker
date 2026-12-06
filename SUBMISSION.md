@@ -50,5 +50,5 @@ Evaluated across 4 regimes (20 out-of-sample seeds/regime, 1,200 steps/episode, 
 - **Remediation:** Port the hot path (`MicrostructureEstimator` + `AdversarialMarketMaker.quote`) to Cython/Rust with pre-allocated struct arrays and lock-free ring buffers per symbol.
 
 ### 8. AI Assistance Audit Log (Mandatory)
-- **AI Tools Used:** Antigravity (Gemini) for architecture scaffolding, test generation, and refactoring.
+- **AI Tools Used:** Gemini for architecture scaffolding, test generation, and refactoring.
 - **Flawed Logic Diagnosed & Fixed:** During initial invariant testing, `quote.ask_size` was formatted with `round(size, 6)`, which occasionally rounded **up** by `~3e-7` past exact inventory headroom, causing `self.inventory - ask_size < -Q_max` assertion failures. Additionally, the simulator initially failed to decrement resting `bid_size`/`ask_size` across multiple fills within the same tick. **Fix:** Replaced `round(..., 6)` with floor truncation (`_floor_6`) in `src/agent.py` and tracked per-tick remaining resting quantity (`rem_bid`, `rem_ask`) in `src/simulator.py`.
